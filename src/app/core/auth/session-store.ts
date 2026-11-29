@@ -91,7 +91,8 @@ export class SessionStore {
 
   /** Reemplaza la sesión con el token devuelto tras el cambio obligatorio. */
   confirmarCambioPassword(response: LoginResponse): void {
-    this.setSession(response);
+    // Conserva el username conocido si el nuevo JWT no trae el claim.
+    this.setSession(response, this._username() ?? undefined);
   }
 
   clear(): void {

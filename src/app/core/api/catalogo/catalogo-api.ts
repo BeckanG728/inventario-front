@@ -53,6 +53,14 @@ export class CatalogoApi {
     return this.http.post<ProveedorResponse>(`${this.baseUrl}/proveedores`, body);
   }
 
+  cambiarEstadoCategoria(id: number, activo: boolean): Observable<CategoriaResponse> {
+    return this.http.patch<CategoriaResponse>(`${this.baseUrl}/categorias/${id}/status`, { activo });
+  }
+
+  cambiarEstadoProveedor(id: number, activo: boolean): Observable<ProveedorResponse> {
+    return this.http.patch<ProveedorResponse>(`${this.baseUrl}/proveedores/${id}/status`, { activo });
+  }
+
   /** GET /api/categorias/activos — lista ligera sin paginar (JEFE_TALLER, MECANICO). */
   listarCategoriasActivas(): Observable<CategoriaResponse[]> {
     return this.http.get<CategoriaResponse[]>(`${this.baseUrl}/categorias/activos`);

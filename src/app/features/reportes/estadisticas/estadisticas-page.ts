@@ -32,7 +32,7 @@ interface ItemEstadistica {
   entrada: number;
   salida: number;
   ajuste: number;
-  /** Costos del período, en soles. Solo se usan entradas y salidas. */
+  /** Valores del período, en soles: gastos (entradas) e ingresos (consumos). */
   costoEntrada: number;
   costoSalida: number;
 }
@@ -65,12 +65,13 @@ const BOTTOM = 220;
 const SERIES_CONFIG: {
   key: SerieKey;
   label: string;
+  tooltipLabel: string;
   color: string;
   dash: string;
   marker: 'circle' | 'square';
 }[] = [
-  { key: 'entrada', label: 'Costo que entra', color: 'var(--color-success)', dash: '', marker: 'circle' },
-  { key: 'salida', label: 'Costo que sale', color: 'var(--color-primary)', dash: '6 4', marker: 'square' }
+  { key: 'entrada', label: 'Gastos', tooltipLabel: 'Gasto', color: 'var(--color-success)', dash: '', marker: 'circle' },
+  { key: 'salida', label: 'Ingresos', tooltipLabel: 'Ingresos', color: 'var(--color-primary)', dash: '6 4', marker: 'square' }
 ];
 
 function pad(n: number): string {
@@ -260,7 +261,7 @@ export class EstadisticasPage implements OnInit {
   readonly tablaVisible = computed(() => this.tablaManual() ?? this.items().length <= UMBRAL_DETALLE);
 
   readonly chartAria = computed(() =>
-    `Gráfico de líneas de costos por ${this.granularidadLabel()}. Costo de entradas ${formatCurrency(this.totalCostoEntradas())} y de salidas ${formatCurrency(this.totalCostoSalidas())} en ${this.items().length} períodos.`
+    `Gráfico de líneas de gastos e ingresos por ${this.granularidadLabel()}. Gastos ${formatCurrency(this.totalCostoEntradas())} e ingresos ${formatCurrency(this.totalCostoSalidas())} en ${this.items().length} períodos.`
   );
 
   private valorSerie(item: ItemEstadistica, key: SerieKey): number {
@@ -324,7 +325,7 @@ export class EstadisticasPage implements OnInit {
     const max = this.chart().max;
     // El backend ya entrega los costos con dos decimales: aquí solo se formatean.
     const lines = SERIES_CONFIG.map(s => ({
-      label: s.label,
+      label: s.tooltipLabel,
       valor: formatoMonto(this.valorSerie(it, s.key)),
       color: s.color
     }));

@@ -23,12 +23,3 @@ export class DateTimePipe implements PipeTransform {
   }
 }
 
-@Pipe({
-  name: 'appDate',
-  standalone: true
-})
-export class DatePipe implements PipeTransform {
-  transform(value: string | Date | null | undefined): string {
-    return formatDate(value);
-  }
-}

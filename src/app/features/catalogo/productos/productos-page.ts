@@ -14,7 +14,6 @@ import { CurrencyPipe } from '@shared/format/currency.pipe';
 import { StockEstadoBadge } from '@shared/productos/stock-estado-badge';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Button } from '@shared/ui/button/button';
-import { Badge } from '@shared/ui/badge/badge';
 import { Pagination } from '@shared/ui/pagination/pagination';
 import { ConfirmDialog } from '@shared/ui/confirm-dialog/confirm-dialog';
 import { ProductoFormDialog } from './producto-form-dialog';
@@ -30,7 +29,6 @@ import { StockMinimoDialog } from './stock-minimo-dialog';
     StockEstadoBadge,
     PageHeader,
     Button,
-    Badge,
     Pagination,
     ConfirmDialog,
     ProductoFormDialog,
@@ -247,7 +245,7 @@ export class ProductosPage implements OnInit {
     if (!prod) return;
 
     this.actionSubmitting.set(true);
-    this.productosApi.activar(prod.id).subscribe({
+    this.productosApi.cambiarEstado(prod.id, true).subscribe({
       next: (updated) => {
         this.actionSubmitting.set(false);
         this.isConfirmOpen.set(false);
@@ -267,7 +265,7 @@ export class ProductosPage implements OnInit {
     if (!prod) return;
 
     this.actionSubmitting.set(true);
-    this.productosApi.desactivar(prod.id).subscribe({
+    this.productosApi.cambiarEstado(prod.id, false).subscribe({
       next: (updated) => {
         this.actionSubmitting.set(false);
         this.isConfirmOpen.set(false);

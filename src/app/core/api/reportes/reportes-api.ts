@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
+import { paginaSegura, tamanoSeguro } from '../paginacion';
 import {
   ExportValorInventarioParams,
   ReporteMovimientosParams,
@@ -30,10 +31,10 @@ export class ReportesApi {
       httpParams = httpParams.set('tipo', params.tipo);
     }
     if (params.page !== undefined && params.page !== null) {
-      httpParams = httpParams.set('page', params.page.toString());
+      httpParams = httpParams.set('page', paginaSegura(params.page).toString());
     }
     if (params.size !== undefined && params.size !== null) {
-      httpParams = httpParams.set('size', params.size.toString());
+      httpParams = httpParams.set('size', tamanoSeguro(params.size).toString());
     }
 
     return this.http.get<ReporteMovimientosResponse>(`${this.baseUrl}/movimientos`, {
@@ -49,10 +50,10 @@ export class ReportesApi {
   getValorInventario(params: ValorInventarioParams = {}): Observable<ValorInventarioResponse> {
     let httpParams = new HttpParams();
     if (params.page !== undefined && params.page !== null) {
-      httpParams = httpParams.set('page', params.page.toString());
+      httpParams = httpParams.set('page', paginaSegura(params.page).toString());
     }
     if (params.size !== undefined && params.size !== null) {
-      httpParams = httpParams.set('size', params.size.toString());
+      httpParams = httpParams.set('size', tamanoSeguro(params.size).toString());
     }
 
     return this.http.get<ValorInventarioResponse>(`${this.baseUrl}/reportes/valor-inventario`, {

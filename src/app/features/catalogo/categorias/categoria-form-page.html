@@ -46,9 +46,9 @@
             <thead>
               <tr>
                 <th>Nombre</th>
-                <th>Descripción</th>
                 <th class="text-right">ID</th>
-                <th>Estado</th>
+                <th>Descripción</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -56,9 +56,9 @@
                 @for (s of [1, 2, 3, 4, 5]; track s) {
                   <tr>
                     <td><div class="skeleton" style="width: 140px; height: 16px;"></div></td>
-                    <td><div class="skeleton" style="width: 180px; height: 16px;"></div></td>
                     <td class="text-right"><div class="skeleton" style="width: 30px; height: 16px; margin-left: auto;"></div></td>
-                    <td><div class="skeleton" style="width: 60px; height: 20px;"></div></td>
+                    <td><div class="skeleton" style="width: 180px; height: 16px;"></div></td>
+                    <td><div class="skeleton" style="width: 70px; height: 20px;"></div></td>
                   </tr>
                 }
               } @else if (categorias().length === 0) {
@@ -75,12 +75,16 @@
                 @for (cat of categorias(); track cat.id) {
                   <tr [class.row-inactive]="!cat.activo">
                     <td>{{ cat.nombre }}</td>
-                    <td class="cell-desc">{{ cat.descripcion || '—' }}</td>
                     <td class="text-right font-mono">{{ cat.id }}</td>
+                    <td class="cell-desc">{{ cat.descripcion || '—' }}</td>
                     <td>
-                      <app-badge [variant]="cat.activo ? 'neutral' : 'danger'" size="sm">
-                        {{ cat.activo ? 'Activa' : 'Inactiva' }}
-                      </app-badge>
+                      <app-button
+                        [variant]="cat.activo ? 'secondary' : 'primary'"
+                        size="sm"
+                        (btnClick)="confirmCambiarEstado(cat, !cat.activo)"
+                      >
+                        {{ cat.activo ? 'Desactivar' : 'Activar' }}
+                      </app-button>
                     </td>
                   </tr>
                 }
@@ -102,4 +106,14 @@
     <app-categoria-form-dialog
       [(isOpen)]="isFormOpen"
       (saved)="onCategoriaSaved()"
+    />
+
+    <app-confirm-dialog
+      [(isOpen)]="isConfirmOpen"
+      [title]="confirmTitle()"
+      [message]="confirmMessage()"
+      [confirmText]="confirmText()"
+      [confirmVariant]="confirmVariant()"
+      [submitting]="actionSubmitting()"
+      (confirmed)="executeConfirmacion()"
     />

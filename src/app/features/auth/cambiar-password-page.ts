@@ -35,6 +35,8 @@ export class CambiarPasswordPage {
   readonly submitting = signal(false);
   readonly generalError = signal<string | null>(null);
   readonly showPassword = signal(false);
+  readonly showNuevaPassword = signal(false);
+  readonly showConfirmacion = signal(false);
 
   readonly form = this.fb.group({
     passwordActual: ['', [Validators.required]],
@@ -71,6 +73,14 @@ export class CambiarPasswordPage {
 
   togglePasswordVisibility(): void {
     this.showPassword.update(v => !v);
+  }
+
+  toggleNuevaPasswordVisibility(): void {
+    this.showNuevaPassword.update(v => !v);
+  }
+
+  toggleConfirmacionVisibility(): void {
+    this.showConfirmacion.update(v => !v);
   }
 
   onSubmit(): void {

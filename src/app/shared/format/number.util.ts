@@ -82,12 +82,3 @@ export function formatCompactNumber(value: number | string | null | undefined): 
   return `${sign}${formatNumber(abs, 0, 2)}`;
 }
 
-/**
- * Parsea una cadena de texto en formato es-PE (1.234,56) a número float
- */
-export function parseLocalNumber(value: string | null | undefined): number | null {
-  if (!value || typeof value !== 'string') return null;
-  const clean = value.trim().replace(/\./g, '').replace(',', '.');
-  const num = parseFloat(clean);
-  return Number.isNaN(num) ? null : num;
-}

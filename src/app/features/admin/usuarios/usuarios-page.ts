@@ -9,6 +9,7 @@ import { UsuarioResponse } from '@core/api/usuarios/usuarios.models';
 import { parseApiError } from '@core/api/api-error';
 import { RegisterResponse } from '@core/api/auth/auth.models';
 import { getRoleLabel, UserRole } from '@core/auth/roles';
+import { SessionStore } from '@core/auth/session-store';
 import { ToastService } from '@core/notifications/toast-service';
 import { DateTimePipe } from '@shared/format/date-time.pipe';
 import { Badge, BadgeVariant } from '@shared/ui/badge/badge';
@@ -44,6 +45,7 @@ export class UsuariosPage implements OnInit {
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly session = inject(SessionStore);
 
   readonly roles: UserRole[] = ['ADMIN', 'JEFE_TALLER', 'MECANICO'];
 
@@ -164,6 +166,14 @@ export class UsuariosPage implements OnInit {
   }
 
   onPasswordActualizado(usuario: UsuarioResponse): void {
+    if (usuario.id === this.session.userId()) {
+      // El servidor revocó el JWT actual y marcó el cambio como pendiente:
+      // la sesión local ya no sirve; se fuerza un nuevo login.
+      this.session.clear();
+      this.toast.warning('Tu contraseña fue restablecida. Inicia sesión y cámbiala para continuar.');
+      this.router.navigate(['/login']);
+      return;
+    }
     this.replaceUsuario(usuario);
     this.toast.success(`Contraseña de "${usuario.username}" actualizada correctamente.`);
   }

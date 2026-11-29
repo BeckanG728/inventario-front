@@ -4,6 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 import { PaginaResponse } from '../pagina.models';
+import { paginaSegura, tamanoSeguro } from '../paginacion';
 import { UserRole } from '../auth/auth.models';
 import { ActualizarUsuarioRequest, ResetPasswordRequest, UsuarioResponse } from './usuarios.models';
 
@@ -26,10 +27,10 @@ export class UsuariosApi {
     let httpParams = new HttpParams();
 
     if (params.page !== undefined && params.page !== null) {
-      httpParams = httpParams.set('page', params.page.toString());
+      httpParams = httpParams.set('page', paginaSegura(params.page).toString());
     }
     if (params.size !== undefined && params.size !== null) {
-      httpParams = httpParams.set('size', params.size.toString());
+      httpParams = httpParams.set('size', tamanoSeguro(params.size).toString());
     }
     if (params.username?.trim()) {
       httpParams = httpParams.set('username', params.username.trim());
@@ -44,10 +45,6 @@ export class UsuariosApi {
     return this.http.get<PaginaResponse<UsuarioResponse>>(`${this.baseUrl}/usuarios`, {
       params: httpParams
     });
-  }
-
-  obtener(id: number): Observable<UsuarioResponse> {
-    return this.http.get<UsuarioResponse>(`${this.baseUrl}/usuarios/${id}`);
   }
 
   actualizar(id: number, body: ActualizarUsuarioRequest): Observable<UsuarioResponse> {

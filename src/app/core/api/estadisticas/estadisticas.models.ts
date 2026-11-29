@@ -10,19 +10,6 @@ export interface EstadisticasParams {
   granularity: Granularidad; // obligatorio
 }
 
-/**
- * Respuesta de GET /api/estadisticas — §10.1
- * Mapa cuyas claves son la fecha de inicio del período (yyyy-MM-dd):
- *   - DAY   → el día mismo
- *   - WEEK  → el lunes de la semana
- *   - MONTH → el día 1 del mes
- * Los períodos sin movimientos se omiten; los conteos son el número de movimientos.
- * Los cortes se calculan en zona horaria America/Lima.
- *
- * Ejemplo: { "2026-10-01": 3, "2026-10-03": 5 }
- */
-export type EstadisticasResponse = Record<string, number>;
-
 /** Parámetros de `GET /api/estadisticas/por-tipo`. `productoId` es opcional. */
 export interface EstadisticasPorTipoParams extends EstadisticasParams {
   productoId?: number | null;

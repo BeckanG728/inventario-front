@@ -21,7 +21,6 @@ export interface UpdateProductoRequest {
   unidadPresentacionId?: number;
   factorPresentacion?: number;
   stockMinimo: number;
-  activo?: boolean;
   id_categoria: number;
   id_proveedor: number;
   // Aliases soportados por backend (§5.3)
@@ -41,7 +40,7 @@ export interface ProductoResponse {
   stockActual: number;
   stockMinimo: number;
   stockCritico: boolean;
-  costoUltimaCompra: number | null;
+  costoUltimaCompra?: number | null;
   activo: boolean;
   categoriaId: number;
   categoriaNombre: string;

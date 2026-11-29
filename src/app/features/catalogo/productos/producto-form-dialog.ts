@@ -262,7 +262,6 @@ export class ProductoFormDialog {
         unidadPresentacionId,
         factorPresentacion,
         stockMinimo: prod.stockMinimo,
-        activo: prod.activo,
         id_categoria: prod.categoriaId ?? prod.idCategoria ?? raw.idCategoria,
         id_proveedor: prod.proveedorId ?? prod.idProveedor ?? raw.idProveedor,
         idCategoria: prod.categoriaId ?? prod.idCategoria ?? raw.idCategoria,

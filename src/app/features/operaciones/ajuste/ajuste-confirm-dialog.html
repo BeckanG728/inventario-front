@@ -1,0 +1,48 @@
+<app-modal
+  title="Confirmar ajuste de inventario"
+  size="md"
+  [(isOpen)]="isOpen"
+  (closed)="onCancel()"
+>
+  @if (detalle(); as d) {
+    <p class="confirm-hint">Revisa el conteo antes de fijar el stock.</p>
+
+    <div class="details-list">
+      <div class="detail-row">
+        <span class="detail-label">Producto:</span>
+        <span class="detail-value">{{ d.producto }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Stock en sistema:</span>
+        <span class="detail-value">{{ d.stockActual }} {{ d.unidad }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Nuevo conteo físico:</span>
+        <span class="detail-value"><strong>{{ d.nuevoConteo }}</strong> {{ d.unidad }}</span>
+      </div>
+      <div class="detail-row detail-row--total">
+        <span class="detail-label">Variación:</span>
+        <span class="detail-value">
+          <strong>{{ d.variacion >= 0 ? '+' : '' }}{{ d.variacion }}</strong> {{ d.unidad }}
+        </span>
+      </div>
+      <div class="detail-row detail-row--justificacion">
+        <span class="detail-label">Justificación:</span>
+        <span class="detail-value">{{ d.justificacion }}</span>
+      </div>
+    </div>
+  }
+
+  <div modal-footer class="dialog-actions">
+    <app-button variant="secondary" [disabled]="submitting()" (btnClick)="onCancel()">
+      Cancelar
+    </app-button>
+    <app-button
+      [variant]="confirmVariant"
+      [loading]="submitting()"
+      (btnClick)="onConfirm()"
+    >
+      Confirmar ajuste
+    </app-button>
+  </div>
+</app-modal>

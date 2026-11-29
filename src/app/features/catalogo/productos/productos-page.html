@@ -91,7 +91,6 @@
             <th>Categoría</th>
             <th class="text-right">Stock</th>
             <th>Estado del stock</th>
-            <th>Estado</th>
             @if (isJefeTaller()) {
               <th class="text-right">Último costo</th>
             }
@@ -107,7 +106,6 @@
                 <td><div class="skeleton" style="width: 100px; height: 16px;"></div></td>
                 <td class="text-right"><div class="skeleton" style="width: 40px; height: 16px; margin-left: auto;"></div></td>
                 <td><div class="skeleton" style="width: 70px; height: 20px;"></div></td>
-                <td><div class="skeleton" style="width: 60px; height: 20px;"></div></td>
                 @if (isJefeTaller()) {
                   <td class="text-right"><div class="skeleton" style="width: 70px; height: 16px; margin-left: auto;"></div></td>
                 }
@@ -116,7 +114,7 @@
             }
           } @else if (productos().length === 0) {
             <tr>
-              <td [attr.colspan]="isJefeTaller() ? 8 : 7">
+              <td [attr.colspan]="isJefeTaller() ? 7 : 6">
                 <div class="empty-state">
                   <div class="empty-state__icon">
                     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -178,14 +176,6 @@
                     [stockActual]="p.stockActual"
                     [stockMinimo]="p.stockMinimo"
                   />
-                </td>
-
-                <td>
-                  @if (p.activo) {
-                    <app-badge variant="neutral" size="sm">Activo</app-badge>
-                  } @else {
-                    <app-badge variant="danger" size="sm">Inactivo</app-badge>
-                  }
                 </td>
 
                 @if (isJefeTaller()) {

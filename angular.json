@@ -68,7 +68,7 @@
           "builder": "@angular/build:dev-server",
           "options": {
             "proxyConfig": "proxy.conf.json",
-            "allowedHosts": ["taller.com"]
+            "allowedHosts": ["www.tallermecanico.pe"]
           },
           "configurations": {
             "production": {
