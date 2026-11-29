@@ -6,6 +6,7 @@ import { UsuarioResponse } from '@core/api/usuarios/usuarios.models';
 import { parseApiError } from '@core/api/api-error';
 import { getRoleLabel, UserRole } from '@core/auth/roles';
 import { getFirstErrorMessage } from '@shared/forms/error-messages';
+import { valUsr03Role } from '@shared/forms/validators';
 import { Modal } from '@shared/ui/modal/modal';
 import { Field } from '@shared/ui/field/field';
 import { Button } from '@shared/ui/button/button';
@@ -26,12 +27,12 @@ export class UsuarioEditDialog {
   readonly isOpen = model<boolean>(false);
   readonly saved = output<UsuarioResponse>();
 
-  readonly roles: UserRole[] = ['ADMIN', 'JEFE_TALLER', 'MECANICO'];
+  readonly roles: Array<'JEFE_TALLER' | 'MECANICO'> = ['JEFE_TALLER', 'MECANICO'];
   readonly submitting = signal<boolean>(false);
   readonly generalError = signal<string | null>(null);
 
   readonly form = this.fb.group({
-    role: ['MECANICO' as UserRole, [Validators.required]],
+    role: ['MECANICO' as 'JEFE_TALLER' | 'MECANICO', [Validators.required, valUsr03Role()]],
     activo: [true]
   });
 
@@ -39,6 +40,10 @@ export class UsuarioEditDialog {
     effect(() => {
       const usuario = this.usuario();
       if (usuario) {
+        if (usuario.role === 'ADMIN') {
+          this.isOpen.set(false);
+          return;
+        }
         this.form.patchValue({ role: usuario.role, activo: usuario.activo });
       }
       this.generalError.set(null);

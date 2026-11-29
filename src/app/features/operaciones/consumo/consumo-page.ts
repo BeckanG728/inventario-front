@@ -51,6 +51,8 @@ export class ConsumoPage implements OnInit, HasUnsavedChanges {
   readonly loadingProducts = signal<boolean>(false);
   /** Sin texto: preset de frecuentes; con texto: resultados de búsqueda. El buscador nunca se oculta. */
   readonly modoBusqueda = signal(false);
+  /** Contador de consultas: ignora respuestas que ya no son las más recientes. */
+  private secuenciaBusqueda = 0;
 
   // Formulario de consumo
   readonly form = this.fb.group({
@@ -107,13 +109,16 @@ export class ConsumoPage implements OnInit, HasUnsavedChanges {
 
   /** GET /api/consumos/productos-frecuentes — sin parámetros, hasta 5 productos. */
   cargarFrecuentes(): void {
+    const secuencia = ++this.secuenciaBusqueda;
     this.loadingProducts.set(true);
     this.operacionesApi.getProductosFrecuentes().subscribe({
       next: data => {
+        if (secuencia !== this.secuenciaBusqueda) return;
         this.availableProducts.set(data.map(p => this.deFrecuente(p)));
         this.loadingProducts.set(false);
       },
       error: () => {
+        if (secuencia !== this.secuenciaBusqueda) return;
         this.availableProducts.set([]);
         this.loadingProducts.set(false);
       }
@@ -122,9 +127,11 @@ export class ConsumoPage implements OnInit, HasUnsavedChanges {
 
   /** GET /api/productos?page=0&size=20&nombre=<texto> — cualquier otro producto. */
   buscarProductos(query: string): void {
+    const secuencia = ++this.secuenciaBusqueda;
     this.loadingProducts.set(true);
     this.productosApi.listar({ page: 0, size: 20, nombre: query }).subscribe({
       next: resp => {
+        if (secuencia !== this.secuenciaBusqueda) return;
         // El backend incluye inactivos; el consumo los rechazaría con 400.
         this.availableProducts.set(resp.content
           .filter(p => p.activo)
@@ -132,6 +139,7 @@ export class ConsumoPage implements OnInit, HasUnsavedChanges {
         this.loadingProducts.set(false);
       },
       error: () => {
+        if (secuencia !== this.secuenciaBusqueda) return;
         this.availableProducts.set([]);
         this.loadingProducts.set(false);
       }
@@ -237,7 +245,6 @@ export class ConsumoPage implements OnInit, HasUnsavedChanges {
         this.cart.clear();
         this.form.reset();
         this.formVersion.update(v => v + 1);
-        this.toast.success(`Consumo #${resp.id} registrado correctamente.`);
         // Recargar el modo activo para reflejar los stocks descontados.
         if (this.modoBusqueda()) {
           this.buscarProductos(this.searchControl.value.trim());
@@ -249,9 +256,12 @@ export class ConsumoPage implements OnInit, HasUnsavedChanges {
         this.submitting.set(false);
         const apiErr = parseApiError(err);
 
-        // En caso de 409 STOCK_INSUFICIENTE o 400, preservamos el carrito intacto
-        this.errorAlert.set(apiErr.message || 'Error al procesar el consumo.');
-        this.toast.error(apiErr.message || 'Stock insuficiente o error de validación.');
+        // En caso de 409 (stock o idempotencia) o 400, preservamos el carrito intacto.
+        const mensaje = apiErr.code === 'DUPLICATE_RESOURCE'
+          ? 'La misma operación ya fue registrada con otro cuerpo. Revisa el carrito antes de reintentar.'
+          : apiErr.message || 'Stock insuficiente o error de validación.';
+        this.errorAlert.set(mensaje);
+        this.toast.error(mensaje);
       }
     });
   }

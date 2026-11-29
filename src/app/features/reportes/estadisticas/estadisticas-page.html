@@ -1,7 +1,7 @@
 
     <app-page-header
       title="Estadísticas de Actividad de Inventario"
-      subtitle="Unidades de entrada y salida por día, semana o mes"
+      subtitle="Gastos e ingresos por día, semana o mes"
     />
 
     <!-- Panel de filtros -->
@@ -129,11 +129,11 @@
       <!-- KPIs de actividad -->
       <div class="stat-grid summary-grid">
         <div class="stat-card-mini stat-card-mini--green">
-          <span class="label">Costo de entradas</span>
+          <span class="label">Gastos</span>
           <span class="value">{{ totalCostoEntradas() | appCurrency }}</span>
         </div>
         <div class="stat-card-mini stat-card-mini--blue">
-          <span class="label">Costo de salidas</span>
+          <span class="label">Ingresos</span>
           <span class="value">{{ totalCostoSalidas() | appCurrency }}</span>
         </div>
         <div class="stat-card-mini stat-card-mini--teal">
@@ -145,8 +145,8 @@
       <!-- Gráfico de líneas SVG -->
       <div class="data-panel chart-panel">
         <div class="panel-head">
-          <h2>Entradas y salidas por período</h2>
-          <span class="panel-hint">Costos por {{ granularidadLabel() }}</span>
+          <h2>Gastos e ingresos por período</h2>
+          <span class="panel-hint">Gastos e ingresos por {{ granularidadLabel() }}</span>
         </div>
 
         <div class="chart-legend" aria-hidden="true">
@@ -273,12 +273,12 @@
 
         @if (tablaVisible()) {
           <div class="table-wrapper">
-            <table class="data-table" aria-label="Detalle de entradas y salidas por período">
+            <table class="data-table" aria-label="Detalle de gastos e ingresos por período">
               <thead>
                 <tr>
                   <th scope="col">Período</th>
-                  <th scope="col" class="text-right">Costo que entra</th>
-                  <th scope="col" class="text-right">Costo que sale</th>
+                  <th scope="col" class="text-right">Gastos</th>
+                  <th scope="col" class="text-right">Ingresos</th>
                 </tr>
               </thead>
               <tbody>
@@ -298,7 +298,7 @@
       <div class="data-panel empty-panel">
         <div class="empty-state">
           <h2>Sin movimientos registrados</h2>
-          <p>No se encontraron entradas ni salidas en el rango de fechas seleccionado.</p>
+          <p>No se encontraron gastos ni ingresos en el rango de fechas seleccionado.</p>
         </div>
       </div>
     }

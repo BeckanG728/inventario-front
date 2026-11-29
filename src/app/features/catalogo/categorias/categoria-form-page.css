@@ -2,11 +2,13 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: var(--space-6);
-      max-width: 960px;
     }
 
     .list-card {
       height: fit-content;
+      /* La tabla tiene min-width: 640px; sin esto el grid item crece con ella
+         y desborda el ancho del teléfono en lugar de deslizarse dentro del wrapper. */
+      min-width: 0;
     }
 
     .list-filters {
@@ -19,6 +21,10 @@
     @media (min-width: 640px) {
       .list-filters {
         flex-direction: row;
+      }
+
+      .list-input {
+        flex: 1 1 auto;
       }
     }
 
@@ -33,15 +39,12 @@
       min-height: var(--touch-target-min);
     }
 
-    .list-input {
-      flex: 1;
-    }
-
     .list-alert {
       margin-bottom: var(--space-4);
     }
 
     .table-wrapper {
+      max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -104,3 +107,4 @@
     .empty-state__description {
       color: var(--color-text-secondary);
     }
+

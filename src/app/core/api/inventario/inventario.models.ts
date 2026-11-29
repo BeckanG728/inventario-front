@@ -17,7 +17,7 @@ export interface ExistenciaConsultaResponse {
   stockActual: number;
   stockMinimo: number;
   stockCritico: boolean;
-  costoUltimaCompra: number | null;
+  costoUltimaCompra?: number | null;
   activo: boolean;
   categoriaId: number;
   categoriaNombre: string;
@@ -33,7 +33,7 @@ export interface ExistenciaConsultaResponse {
   factorPresentacion?: number | null;
 }
 
-/** Respuesta de `GET /api/monitoreo/alertas` — CATALOGO_ENDPOINTS §7.1. */
+/** Fila de alerta usada por el bloque `alertas.masUrgentes` del dashboard — CATALOGO_ENDPOINTS §8.1. */
 export interface AlertaResponse {
   codigo: string;
   nombre: string;

@@ -125,15 +125,17 @@
             <td class="cell-date font-mono">{{ u.createdAt | appDateTime }}</td>
             <td class="action-cell">
               <div class="row-actions">
-                <button
-                  type="button"
-                  class="row-btn"
-                  title="Editar rol o estado"
-                  [attr.aria-label]="'Editar ' + u.username"
-                  (click)="openEditDialog(u)"
-                >
-                  <svg lucidePencil [size]="17" aria-hidden="true"></svg>
-                </button>
+                @if (u.role !== 'ADMIN') {
+                  <button
+                    type="button"
+                    class="row-btn"
+                    title="Editar rol o estado"
+                    [attr.aria-label]="'Editar ' + u.username"
+                    (click)="openEditDialog(u)"
+                  >
+                    <svg lucidePencil [size]="17" aria-hidden="true"></svg>
+                  </button>
+                }
                 <button
                   type="button"
                   class="row-btn"

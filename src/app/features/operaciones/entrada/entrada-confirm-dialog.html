@@ -1,0 +1,50 @@
+<app-modal
+  title="Confirmar entrada de inventario"
+  size="md"
+  [(isOpen)]="isOpen"
+  (closed)="onCancel()"
+>
+  @if (detalle(); as d) {
+    <p class="confirm-hint">Revisa los datos antes de registrar la operación.</p>
+
+    <div class="details-list">
+      <div class="detail-row">
+        <span class="detail-label">Producto:</span>
+        <span class="detail-value">{{ d.producto }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Proveedor:</span>
+        <span class="detail-value">{{ d.proveedor }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Stock actual:</span>
+        <span class="detail-value">{{ d.stockActual }} {{ d.unidad }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Cantidad recibida:</span>
+        <span class="detail-value"><strong>+{{ d.cantidad }}</strong> {{ d.unidad }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Costo unitario:</span>
+        <span class="detail-value">{{ d.costoUnitario | appCurrency }}</span>
+      </div>
+      <div class="detail-row detail-row--total">
+        <span class="detail-label">Importe total estimado:</span>
+        <span class="detail-value"><strong>{{ d.total | appCurrency }}</strong></span>
+      </div>
+    </div>
+  }
+
+  <div modal-footer class="dialog-actions">
+    <app-button variant="secondary" [disabled]="submitting()" (btnClick)="onCancel()">
+      Cancelar
+    </app-button>
+    <app-button
+      [variant]="confirmVariant"
+      [loading]="submitting()"
+      (btnClick)="onConfirm()"
+    >
+      Confirmar entrada
+    </app-button>
+  </div>
+</app-modal>

@@ -4,6 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 import { PaginaResponse } from '../pagina.models';
+import { paginaSegura, tamanoSeguro } from '../paginacion';
 import { EstadoStock, ExistenciaConsultaResponse } from './inventario.models';
 
 export interface ConsultarExistenciasParams {
@@ -29,10 +30,10 @@ export class InventarioApi {
     let httpParams = new HttpParams();
 
     if (params.page !== undefined && params.page !== null) {
-      httpParams = httpParams.set('page', params.page.toString());
+      httpParams = httpParams.set('page', paginaSegura(params.page).toString());
     }
     if (params.size !== undefined && params.size !== null) {
-      httpParams = httpParams.set('size', params.size.toString());
+      httpParams = httpParams.set('size', tamanoSeguro(params.size).toString());
     }
     if (params.nombre && params.nombre.trim()) {
       httpParams = httpParams.set('nombre', params.nombre.trim());

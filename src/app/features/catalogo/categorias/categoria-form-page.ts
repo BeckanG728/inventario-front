@@ -1,15 +1,16 @@
 // src/app/features/catalogo/categorias/categoria-form-page.ts
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { CatalogoApi } from '@core/api/catalogo/catalogo-api';
 import { CategoriaResponse } from '@core/api/catalogo/catalogo.models';
 import { CatalogoLookup } from '@core/lookup/catalogo-lookup';
+import { ToastService } from '@core/notifications/toast-service';
 import { parseApiError } from '@core/api/api-error';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Button } from '@shared/ui/button/button';
-import { Badge } from '@shared/ui/badge/badge';
 import { Pagination } from '@shared/ui/pagination/pagination';
+import { ConfirmDialog } from '@shared/ui/confirm-dialog/confirm-dialog';
 import { CategoriaFormDialog } from './categoria-form-dialog';
 
 @Component({
@@ -19,9 +20,9 @@ import { CategoriaFormDialog } from './categoria-form-dialog';
     ReactiveFormsModule,
     PageHeader,
     Button,
-    Badge,
     Pagination,
-    CategoriaFormDialog
+    CategoriaFormDialog,
+    ConfirmDialog
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './categoria-form-page.html',
@@ -30,6 +31,7 @@ import { CategoriaFormDialog } from './categoria-form-dialog';
 export class CategoriaFormPage implements OnInit {
   private readonly catalogoApi = inject(CatalogoApi);
   readonly catalogoLookup = inject(CatalogoLookup);
+  private readonly toast = inject(ToastService);
 
   // --- Modal de alta ---
   readonly isFormOpen = signal<boolean>(false);
@@ -105,5 +107,47 @@ export class CategoriaFormPage implements OnInit {
   onPageChange(nuevaPagina: number): void {
     this.currentPage.set(nuevaPagina);
     this.cargar();
+  }
+
+  // --- Cambio de estado ---
+  readonly isConfirmOpen = signal(false);
+  readonly confirmActivo = signal(false);
+  readonly selectedCategoria = signal<CategoriaResponse | null>(null);
+  readonly actionSubmitting = signal(false);
+  readonly confirmTitle = computed(() =>
+    this.confirmActivo() ? 'Activar categoría' : 'Desactivar categoría');
+  readonly confirmText = computed(() =>
+    this.confirmActivo() ? 'Sí, activar' : 'Sí, desactivar');
+  readonly confirmVariant = computed(() =>
+    this.confirmActivo() ? 'primary' as const : 'destructive' as const);
+  readonly confirmMessage = computed(() =>
+    this.confirmActivo()
+      ? 'La categoría volverá a estar disponible en los combobox de productos.'
+      : 'La categoría dejará de estar disponible. No se puede desactivar si tiene productos activos.');
+
+  confirmCambiarEstado(cat: CategoriaResponse, activo: boolean): void {
+    this.selectedCategoria.set(cat);
+    this.confirmActivo.set(activo);
+    this.isConfirmOpen.set(true);
+  }
+
+  executeConfirmacion(): void {
+    const cat = this.selectedCategoria();
+    if (!cat) return;
+
+    this.actionSubmitting.set(true);
+    this.catalogoApi.cambiarEstadoCategoria(cat.id, this.confirmActivo()).subscribe({
+      next: () => {
+        this.actionSubmitting.set(false);
+        this.isConfirmOpen.set(false);
+        this.toast.success(`Categoría "${cat.nombre}" actualizada correctamente.`);
+        this.cargar();
+        this.catalogoLookup.recargarFiltros().subscribe();
+      },
+      error: err => {
+        this.actionSubmitting.set(false);
+        this.toast.error(parseApiError(err).message || 'No se pudo cambiar el estado de la categoría.');
+      }
+    });
   }
 }

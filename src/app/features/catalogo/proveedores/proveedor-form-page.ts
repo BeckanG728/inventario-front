@@ -12,6 +12,7 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Button } from '@shared/ui/button/button';
 import { Badge } from '@shared/ui/badge/badge';
 import { Pagination } from '@shared/ui/pagination/pagination';
+import { ConfirmDialog } from '@shared/ui/confirm-dialog/confirm-dialog';
 import { ProveedorFormDialog } from './proveedor-form-dialog';
 
 @Component({
@@ -23,7 +24,8 @@ import { ProveedorFormDialog } from './proveedor-form-dialog';
     Button,
     Badge,
     Pagination,
-    ProveedorFormDialog
+    ProveedorFormDialog,
+    ConfirmDialog
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './proveedor-form-page.html',
@@ -118,5 +120,47 @@ export class ProveedorFormPage implements OnInit {
   onProveedorSaved(savedPrv: ProveedorResponse): void {
     this.toast.success(`Proveedor "${savedPrv.razonSocial}" guardado correctamente.`);
     this.cargar();
+  }
+
+  // --- Cambio de estado ---
+  readonly isConfirmOpen = signal(false);
+  readonly confirmActivo = signal(false);
+  readonly selectedEstadoProveedor = signal<ProveedorResponse | null>(null);
+  readonly actionSubmitting = signal(false);
+  readonly confirmTitle = computed(() =>
+    this.confirmActivo() ? 'Activar proveedor' : 'Desactivar proveedor');
+  readonly confirmText = computed(() =>
+    this.confirmActivo() ? 'Sí, activar' : 'Sí, desactivar');
+  readonly confirmVariant = computed(() =>
+    this.confirmActivo() ? 'primary' as const : 'destructive' as const);
+  readonly confirmMessage = computed(() =>
+    this.confirmActivo()
+      ? 'El proveedor volverá a estar disponible en los combobox de productos y entradas.'
+      : 'El proveedor dejará de estar disponible. No se puede desactivar si tiene productos activos.');
+
+  confirmCambiarEstado(prv: ProveedorResponse, activo: boolean): void {
+    this.selectedEstadoProveedor.set(prv);
+    this.confirmActivo.set(activo);
+    this.isConfirmOpen.set(true);
+  }
+
+  executeConfirmacion(): void {
+    const prv = this.selectedEstadoProveedor();
+    if (!prv) return;
+
+    this.actionSubmitting.set(true);
+    this.catalogoApi.cambiarEstadoProveedor(prv.id, this.confirmActivo()).subscribe({
+      next: () => {
+        this.actionSubmitting.set(false);
+        this.isConfirmOpen.set(false);
+        this.toast.success(`Proveedor "${prv.razonSocial}" actualizado correctamente.`);
+        this.cargar();
+        this.catalogoLookup.recargarFiltros().subscribe();
+      },
+      error: err => {
+        this.actionSubmitting.set(false);
+        this.toast.error(parseApiError(err).message || 'No se pudo cambiar el estado del proveedor.');
+      }
+    });
   }
 }

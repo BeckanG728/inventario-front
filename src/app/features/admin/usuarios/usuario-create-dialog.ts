@@ -32,8 +32,7 @@ export class UsuarioCreateDialog {
   readonly form = this.fb.group({
     username: ['', [Validators.required, valUsr01Username()]],
     password: ['', [Validators.required, valUsr02Password()]],
-    role: ['MECANICO' as 'JEFE_TALLER' | 'MECANICO', [Validators.required, valUsr03Role()]],
-    cambioPasswordPendiente: [true]
+    role: ['MECANICO' as 'JEFE_TALLER' | 'MECANICO', [Validators.required, valUsr03Role()]]
   });
 
   get usernameError(): () => string | null {
@@ -79,8 +78,7 @@ export class UsuarioCreateDialog {
     this.authApi.register({
       username: raw.username.trim(),
       password: raw.password,
-      role: raw.role,
-      cambioPasswordPendiente: raw.cambioPasswordPendiente
+      role: raw.role
     }).subscribe({
       next: (resp) => {
         this.submitting.set(false);
@@ -118,7 +116,7 @@ export class UsuarioCreateDialog {
   }
 
   private resetForm(): void {
-    this.form.reset({ username: '', password: '', role: 'MECANICO', cambioPasswordPendiente: true });
+    this.form.reset({ username: '', password: '', role: 'MECANICO' });
     this.form.markAsPristine();
     this.form.markAsUntouched();
     this.generalError.set(null);

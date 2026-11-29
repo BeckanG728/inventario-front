@@ -38,6 +38,25 @@ describe('CambiarPasswordPage', () => {
     }).compileComponents();
   });
 
+  it('controla la visibilidad de las tres contraseñas de forma independiente', () => {
+    const fixture = TestBed.createComponent(CambiarPasswordPage);
+    const page = fixture.componentInstance;
+
+    expect(page.showPassword()).toBe(false);
+    expect(page.showNuevaPassword()).toBe(false);
+    expect(page.showConfirmacion()).toBe(false);
+
+    page.toggleNuevaPasswordVisibility();
+
+    expect(page.showNuevaPassword()).toBe(true);
+    expect(page.showPassword()).toBe(false);
+    expect(page.showConfirmacion()).toBe(false);
+
+    page.toggleConfirmacionVisibility();
+
+    expect(page.showConfirmacion()).toBe(true);
+  });
+
   it('muestra el error en el campo si la contraseña actual es incorrecta', async () => {
     cambiarPassword.mockReturnValue(throwError(() => new HttpErrorResponse({
       status: 400,

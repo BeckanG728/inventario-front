@@ -1,0 +1,57 @@
+<app-modal
+  title="Entrada registrada exitosamente"
+  size="md"
+  [(isOpen)]="isOpen"
+  (closed)="onClose()"
+>
+  @if (entrada(); as e) {
+    <div class="success-banner">
+      <div class="success-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M20 6L9 17l-5-5"></path>
+        </svg>
+      </div>
+      <div>
+        <h3>Entrada #{{ e.movimiento.id }}</h3>
+        <p class="subtitle">{{ e.movimiento.fecha | appDateTime:'datetime' }}</p>
+      </div>
+    </div>
+
+    <div class="details-list">
+      <div class="detail-row">
+        <span class="detail-label">Producto:</span>
+        <span class="detail-value">{{ e.producto.codigo }} — {{ e.producto.nombre }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Motivo:</span>
+        <span class="detail-value">{{ e.movimiento.motivo }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Cantidad ingresada:</span>
+        <span class="detail-value"><strong>+{{ e.movimiento.cantidad }}</strong> {{ e.movimiento.unidadRegistro || e.producto.unidadBaseCodigo }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Costo unitario:</span>
+        <span class="detail-value">{{ e.movimiento.costoUnitario | appCurrency }}</span>
+      </div>
+      <div class="detail-row detail-row--total">
+        <span class="detail-label">Importe total:</span>
+        <span class="detail-value"><strong>{{ (e.movimiento.cantidad ?? 0) * (e.movimiento.costoUnitario ?? 0) | appCurrency }}</strong></span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Stock anterior:</span>
+        <span class="detail-value">{{ e.movimiento.stockAnterior }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Nuevo stock:</span>
+        <span class="detail-value"><strong>{{ e.movimiento.stockPosterior }}</strong></span>
+      </div>
+    </div>
+  }
+
+  <div modal-footer class="dialog-actions">
+    <app-button variant="primary" (btnClick)="onClose()">
+      Aceptar y continuar
+    </app-button>
+  </div>
+</app-modal>

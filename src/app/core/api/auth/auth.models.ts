@@ -25,7 +25,6 @@ export interface RegisterRequest {
   username: string;
   password: string;
   role: 'JEFE_TALLER' | 'MECANICO';
-  cambioPasswordPendiente: boolean;
 }
 
 export interface RegisterResponse {

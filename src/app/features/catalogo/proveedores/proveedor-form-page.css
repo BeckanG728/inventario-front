@@ -13,6 +13,14 @@
       .list-filters {
         flex-direction: row;
       }
+
+      .list-input {
+        flex: 1 1 auto;
+      }
+
+      .list-input--ruc {
+        flex: 0 1 220px;
+      }
     }
 
     .list-input,
@@ -24,14 +32,6 @@
       color: var(--color-text-primary);
       font-size: var(--font-size-body);
       min-height: var(--touch-target-min);
-    }
-
-    .list-input {
-      flex: 1;
-    }
-
-    .list-input--ruc {
-      flex: 0 1 220px;
     }
 
     .list-alert {

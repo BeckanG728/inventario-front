@@ -59,7 +59,7 @@ export interface ValorInventarioItem {
   codigo: string;
   nombre: string;
   stockActual: number;
-  costoUltimaCompra: number | null;
+  costoUltimaCompra?: number | null;
   valorEstimadoProducto: number;
 }
 

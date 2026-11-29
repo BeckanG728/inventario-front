@@ -4,6 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 import { PaginaResponse } from '../pagina.models';
+import { paginaSegura, tamanoSeguro } from '../paginacion';
 import {
   CreateProductoRequest,
   ProductoResponse,
@@ -30,14 +31,19 @@ export class ProductosApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL);
 
-    listar(params: ListarProductosParams = {}): Observable<PaginaResponse<ProductoResponse>> {
+    /** GET /api/movimientos/productos-frecuentes — 5 productos con más entradas en 90 días. */
+  getProductosFrecuentes(): Observable<ProductoResponse[]> {
+    return this.http.get<ProductoResponse[]>(`${this.baseUrl}/movimientos/productos-frecuentes`);
+  }
+
+  listar(params: ListarProductosParams = {}): Observable<PaginaResponse<ProductoResponse>> {
     let httpParams = new HttpParams();
 
     if (params.page !== undefined && params.page !== null) {
-      httpParams = httpParams.set('page', params.page.toString());
+      httpParams = httpParams.set('page', paginaSegura(params.page).toString());
     }
     if (params.size !== undefined && params.size !== null) {
-      httpParams = httpParams.set('size', params.size.toString());
+      httpParams = httpParams.set('size', tamanoSeguro(params.size).toString());
     }
     if (params.nombre && params.nombre.trim()) {
       httpParams = httpParams.set('nombre', params.nombre.trim());
@@ -78,11 +84,7 @@ export class ProductosApi {
     return this.http.put<ProductoResponse>(`${this.baseUrl}/productos/${id}/stock-minimo`, body);
   }
 
-  desactivar(id: number): Observable<ProductoResponse> {
-    return this.http.patch<ProductoResponse>(`${this.baseUrl}/productos/${id}/desactivar`, {});
-  }
-
-  activar(id: number): Observable<ProductoResponse> {
-    return this.http.patch<ProductoResponse>(`${this.baseUrl}/productos/${id}/activar`, {});
+  cambiarEstado(id: number, activo: boolean): Observable<ProductoResponse> {
+    return this.http.patch<ProductoResponse>(`${this.baseUrl}/productos/${id}/status`, { activo });
   }
 }

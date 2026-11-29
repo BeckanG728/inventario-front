@@ -14,22 +14,6 @@
   </div>
 }
 
-@if (lastSuccess(); as s) {
-  <div class="inline-alert inline-alert--success alert-box" role="status">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-      <polyline points="22 4 12 14.01 9 11.01"></polyline>
-    </svg>
-    <div>
-      <strong>¡Entrada registrada con éxito!</strong>
-      <p>
-        Movimiento #{{ s.movimiento.id }}: Se sumaron <strong>+{{ s.movimiento.cantidad }}</strong> unidades
-        al producto. Nuevo stock disponible: <strong>{{ s.movimiento.stockPosterior }}</strong>.
-      </p>
-    </div>
-  </div>
-}
-
 <div class="entrada-layout">
   <div class="data-panel form-card">
     <div class="panel-head">
@@ -51,23 +35,77 @@
           }
         </div>
       } @else {
-      <!-- Selector de producto -->
+      <!-- Buscador y lista de repuestos -->
       <app-field
         label="Repuesto / Producto"
-        forId="productoId"
+        forId="productoBusqueda"
         [required]="true"
-        hint="Selecciona el producto recibido del catálogo"
+        hint="Escribe el nombre del producto para buscarlo en el catálogo"
         [error]="productoError()"
       >
-        <select id="productoId" formControlName="productoId" (change)="onProductoChange()">
-          <option [value]="0">-- Selecciona un producto --</option>
-          @for (p of productos(); track p.id) {
-            <option [value]="p.id">
-              {{ p.codigo }} — {{ p.nombre }} (Stock actual: {{ p.stockActual }})
-            </option>
-          }
-        </select>
+        <div class="input-with-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="productoBusqueda"
+            type="search"
+            class="search-input"
+            placeholder="Buscar por nombre..."
+            [formControl]="searchControl"
+            autocomplete="off"
+          />
+        </div>
       </app-field>
+
+      <div class="resultados-panel" role="region" aria-live="polite">
+        <div class="resultados-head">
+          <span class="resultados-label">Productos disponibles</span>
+          <span class="text-xs text-secondary">{{ resultados().length }} resultado(s)</span>
+        </div>
+        @if (loadingResultados()) {
+          <div class="loading-state">
+            <div class="skeleton-line" style="width: 100%; height: 50px;"></div>
+            <div class="skeleton-line" style="width: 100%; height: 50px;"></div>
+            <div class="skeleton-line" style="width: 100%; height: 50px;"></div>
+          </div>
+        } @else if (resultados().length === 0) {
+          <div class="empty-state">
+            <p>No se encontraron productos activos. Prueba con otro nombre.</p>
+          </div>
+        } @else {
+          <div class="product-cards">
+            @for (p of resultados(); track p.id) {
+              <article class="product-card" [class.is-selected]="selectedProducto()?.id === p.id">
+                <div class="product-main">
+                  <div class="product-meta">
+                    <span class="code-badge">{{ p.codigo }}</span>
+                  </div>
+                  <h3 class="product-name">{{ p.nombre }}</h3>
+                  <div class="product-stock-info">
+                    <span>Stock actual: <strong>{{ p.stockActual }} {{ p.unidadBaseCodigo }}</strong></span>
+                    @if (p.categoriaNombre) {
+                      <span class="text-secondary text-xs">• {{ p.categoriaNombre }}</span>
+                    }
+                  </div>
+                </div>
+                <div class="product-action">
+                  <app-button
+                    variant="secondary"
+                    size="sm"
+                    [block]="true"
+                    (btnClick)="aplicarProducto(p)"
+                    [attr.aria-label]="'Seleccionar ' + p.nombre"
+                  >
+                    {{ selectedProducto()?.id === p.id ? 'Seleccionado' : 'Seleccionar' }}
+                  </app-button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </div>
       }
 
       <!-- Info rápida del producto seleccionado -->
@@ -183,7 +221,7 @@
         <app-button
           type="submit"
           variant="primary"
-          [disabled]="form.invalid || submitting()"
+          [disabled]="form.invalid || submitting() || isConfirmOpen() || isResultadoOpen()"
           [loading]="submitting()"
         >
           Registrar entrada
@@ -192,3 +230,17 @@
     </form>
   </div>
 </div>
+
+<app-entrada-confirm-dialog
+  [detalle]="confirmacion()"
+  [(isOpen)]="isConfirmOpen"
+  [submitting]="submitting()"
+  (confirmed)="onConfirmar()"
+  (cancelled)="onCancelarConfirmacion()"
+/>
+
+<app-entrada-resultado-dialog
+  [entrada]="lastSuccess()"
+  [(isOpen)]="isResultadoOpen"
+  (closed)="onResultadoClosed()"
+/>

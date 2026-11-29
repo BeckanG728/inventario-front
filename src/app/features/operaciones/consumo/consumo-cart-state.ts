@@ -100,9 +100,13 @@ export class ConsumoCartState {
   }
 
   updateCantidadExacta(productoId: number, cantidadExacta: number): void {
+    // 0 significa "sin exacta": el serializer usa cantidad × factor.
+    const valor = Number.isFinite(cantidadExacta) && cantidadExacta > 0 && cantidadExacta <= 1_000_000
+      ? Math.round(cantidadExacta * 10_000) / 10_000
+      : 0;
     this._items.update(current =>
       current.map(i =>
-        i.producto.productoId === productoId ? { ...i, cantidadExacta } : i
+        i.producto.productoId === productoId ? { ...i, cantidadExacta: valor } : i
       )
     );
   }

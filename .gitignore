@@ -45,6 +45,16 @@ Thumbs.db
 
 docs/
 
+# Secretos y credenciales (NUNCA versionar)
+.env
+.env.*
+*.env
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+
 # Planning / seguimiento local del agente
 /task/
 AGENTS.md

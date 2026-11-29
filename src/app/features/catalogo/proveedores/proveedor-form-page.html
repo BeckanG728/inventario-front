@@ -58,6 +58,7 @@
               <th>Contacto</th>
               <th class="text-right">ID</th>
               <th>Estado</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -69,11 +70,12 @@
                   <td><div class="skeleton" style="width: 120px; height: 16px;"></div></td>
                   <td class="text-right"><div class="skeleton" style="width: 30px; height: 16px; margin-left: auto;"></div></td>
                   <td><div class="skeleton" style="width: 60px; height: 20px;"></div></td>
+                  <td><div class="skeleton" style="width: 70px; height: 20px;"></div></td>
                 </tr>
               }
             } @else if (proveedores().length === 0) {
               <tr>
-                <td colspan="5">
+                <td colspan="6">
                   <div class="empty-state">
                     <p class="empty-state__description">
                       No se encontraron proveedores con los filtros seleccionados.
@@ -92,6 +94,15 @@
                     <app-badge [variant]="prv.activo ? 'neutral' : 'danger'" size="sm">
                       {{ prv.activo ? 'Activo' : 'Inactivo' }}
                     </app-badge>
+                  </td>
+                  <td>
+                    <app-button
+                      [variant]="prv.activo ? 'secondary' : 'primary'"
+                      size="sm"
+                      (btnClick)="confirmCambiarEstado(prv, !prv.activo)"
+                    >
+                      {{ prv.activo ? 'Desactivar' : 'Activar' }}
+                    </app-button>
                   </td>
                 </tr>
               }
@@ -114,4 +125,14 @@
       [(isOpen)]="isProveedorFormOpen"
       [proveedorToEdit]="selectedProveedor()"
       (saved)="onProveedorSaved($event)"
+    />
+
+    <app-confirm-dialog
+      [(isOpen)]="isConfirmOpen"
+      [title]="confirmTitle()"
+      [message]="confirmMessage()"
+      [confirmText]="confirmText()"
+      [confirmVariant]="confirmVariant()"
+      [submitting]="actionSubmitting()"
+      (confirmed)="executeConfirmacion()"
     />
